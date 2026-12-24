@@ -1,0 +1,37 @@
+
+digraph ERD {
+  graph [rankdir=LR, splines=polyline, nodesep=0.42, ranksep=0.85, pad=0.25,
+         bgcolor="white", fontname="Arial", labelloc="t",
+         label="Department Library Management System — Resource Domain ERD",
+         fontsize=20];
+  node [shape=plain, fontname="Arial", fontsize=10];
+  edge [fontname="Arial", fontsize=9, color="#526174", fontcolor="#263445", arrowsize=0.75];
+
+  DEPARTMENTS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dbeafe"><B>DEPARTMENTS</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR></TABLE>>];
+  RESOURCES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#bfdbfe"><B>RESOURCES</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">department_id FK</TD></TR><TR><TD ALIGN="LEFT">title, description</TD></TR><TR><TD ALIGN="LEFT">resource_type, publication_date</TD></TR></TABLE>>];
+  BOOKS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dcfce7"><B>BOOKS</B></TD></TR><TR><TD ALIGN="LEFT">resource_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">isbn, edition, publisher</TD></TR><TR><TD ALIGN="LEFT">book_format</TD></TR></TABLE>>];
+  THESES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dcfce7"><B>THESES</B></TD></TR><TR><TD ALIGN="LEFT">resource_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">degree, submission_year</TD></TR></TABLE>>];
+  RESEARCH_PAPERS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dcfce7"><B>RESEARCH_PAPERS</B></TD></TR><TR><TD ALIGN="LEFT">resource_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">doi, journal_name, volume</TD></TR></TABLE>>];
+  PHYSICAL_COPIES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fef3c7"><B>PHYSICAL_COPIES</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">book_resource_id FK</TD></TR><TR><TD ALIGN="LEFT">barcode, status, condition</TD></TR></TABLE>>];
+  DIGITAL_ASSETS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fef3c7"><B>DIGITAL_ASSETS</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">resource_id FK</TD></TR><TR><TD ALIGN="LEFT">file_blob_id FK (optional)</TD></TR><TR><TD ALIGN="LEFT">source_type, access_type</TD></TR><TR><TD ALIGN="LEFT">file_format, external_url</TD></TR></TABLE>>];
+  FILE_BLOBS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fef3c7"><B>FILE_BLOBS</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">sha256_hash, storage_key</TD></TR><TR><TD ALIGN="LEFT">file_size, mime_type</TD></TR></TABLE>>];
+  CONTRIBUTORS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#f3e8ff"><B>CONTRIBUTORS</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR></TABLE>>];
+  RESOURCE_CONTRIBUTORS [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#f3e8ff"><B>RESOURCE_CONTRIBUTORS</B></TD></TR><TR><TD ALIGN="LEFT">resource_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">contributor_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">contribution_role, contribution_order</TD></TR></TABLE>>];
+  CATEGORIES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fce7f3"><B>CATEGORIES</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">parent_category_id FK (optional)</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR></TABLE>>];
+  RESOURCE_CATEGORIES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fce7f3"><B>RESOURCE_CATEGORIES</B></TD></TR><TR><TD ALIGN="LEFT">resource_id PK/FK</TD></TR><TR><TD ALIGN="LEFT">category_id PK/FK</TD></TR></TABLE>>];
+  RESOURCE_ACCESS_POLICIES [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#e0e7ff"><B>RESOURCE_ACCESS_POLICIES</B></TD></TR><TR><TD ALIGN="LEFT">id PK</TD></TR><TR><TD ALIGN="LEFT">resource_id FK</TD></TR><TR><TD ALIGN="LEFT">access_scope</TD></TR></TABLE>>];
+
+  DEPARTMENTS -> RESOURCES [label="1 : 0..N"];
+  RESOURCES -> BOOKS [label="1 : 0..1"];
+  RESOURCES -> THESES [label="1 : 0..1"];
+  RESOURCES -> RESEARCH_PAPERS [label="1 : 0..1"];
+  BOOKS -> PHYSICAL_COPIES [label="1 : 0..N"];
+  RESOURCES -> DIGITAL_ASSETS [label="1 : 0..N"];
+  FILE_BLOBS -> DIGITAL_ASSETS [label="0..1 : 0..N"];
+  RESOURCES -> RESOURCE_CONTRIBUTORS [label="1 : 0..N"];
+  CONTRIBUTORS -> RESOURCE_CONTRIBUTORS [label="1 : 0..N"];
+  RESOURCES -> RESOURCE_CATEGORIES [label="1 : 1..N"];
+  CATEGORIES -> RESOURCE_CATEGORIES [label="1 : 0..N"];
+  CATEGORIES -> CATEGORIES [label="parent 0..1 : children 0..N", constraint=false];
+  RESOURCES -> RESOURCE_ACCESS_POLICIES [label="1 : 0..N"];
+}
