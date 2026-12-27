@@ -1,0 +1,256 @@
+erDiagram
+    %% ==========================================
+    %% RESOURCE CATALOG
+    %% ==========================================
+
+    DEPARTMENTS {
+        bigint id PK
+        string name
+    }
+
+    RESOURCES {
+        bigint id PK
+        bigint department_id FK
+        string title
+        text description
+        string resource_type
+        date publication_date
+    }
+
+    BOOKS {
+        bigint resource_id PK, FK
+        string isbn
+        string edition
+        string publisher
+        string book_format
+    }
+
+    THESES {
+        bigint resource_id PK, FK
+        string degree
+        int submission_year
+    }
+
+    RESEARCH_PAPERS {
+        bigint resource_id PK, FK
+        string doi
+        string journal_name
+        string volume
+    }
+
+    PHYSICAL_COPIES {
+        bigint id PK
+        bigint book_resource_id FK
+        string barcode
+        string status
+        string condition
+    }
+
+    DIGITAL_ASSETS {
+        bigint id PK
+        bigint resource_id FK
+        bigint file_blob_id FK
+        string source_type
+        string access_type
+        string file_format
+        string external_url
+    }
+
+    FILE_BLOBS {
+        bigint id PK
+        string sha256_hash
+        string storage_key
+        bigint file_size
+        string mime_type
+    }
+
+    CONTRIBUTORS {
+        bigint id PK
+        string name
+    }
+
+    RESOURCE_CONTRIBUTORS {
+        bigint resource_id PK, FK
+        bigint contributor_id PK, FK
+        string contribution_role
+        int contribution_order
+    }
+
+    CATEGORIES {
+        bigint id PK
+        bigint parent_category_id FK
+        string name
+    }
+
+    RESOURCE_CATEGORIES {
+        bigint resource_id PK, FK
+        bigint category_id PK, FK
+    }
+
+    RESOURCE_ACCESS_POLICIES {
+        bigint id PK
+        bigint resource_id FK
+        string access_scope
+    }
+
+    %% ==========================================
+    %% USERS AND BORROWING POLICIES
+    %% ==========================================
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password_hash
+        string user_type
+        string authorization_role
+        string account_status
+    }
+
+    BORROWING_POLICIES {
+        bigint id PK
+        string user_type UK
+        int max_active_loans
+        int loan_duration_days
+        int max_renewals
+        boolean is_active
+    }
+
+    %% ==========================================
+    %% LOANS AND RESERVATIONS
+    %% ==========================================
+
+    LOANS {
+        bigint id PK
+        bigint user_id FK
+        bigint physical_copy_id FK
+        bigint issued_by_user_id FK
+        bigint received_by_user_id FK
+        bigint borrowing_policy_id FK
+        bigint reservation_id FK
+        datetime borrowed_at
+        datetime due_at
+        datetime returned_at
+        int loan_duration_days
+        int max_renewals_allowed
+        int renewal_count
+    }
+
+    RESERVATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint book_resource_id FK
+        bigint physical_copy_id FK
+        datetime reserved_at
+        datetime ready_at
+        datetime expires_at
+        string status
+    }
+
+    %% ==========================================
+    %% FINANCIAL RECORDS
+    %% ==========================================
+
+    FINES {
+        bigint id PK
+        bigint loan_id FK
+        bigint user_id FK
+        string fine_type
+        decimal amount
+        string reason
+        string book_title_snapshot
+        string copy_barcode_snapshot
+        datetime borrowed_at_snapshot
+        datetime due_at_snapshot
+        datetime returned_at_snapshot
+        datetime issued_at
+        string status
+    }
+
+    FINE_PAYMENTS {
+        bigint id PK
+        bigint fine_id FK
+        bigint received_by_user_id FK
+        decimal amount
+        string payment_method
+        datetime paid_at
+        string reference_number
+    }
+
+    %% ==========================================
+    %% AUDIT LOGS
+    %% ==========================================
+
+    AUDIT_LOGS {
+        bigint id PK
+        bigint actor_user_id FK
+        string action
+        string entity_type
+        bigint entity_id
+        text details
+        datetime created_at
+    }
+
+    %% ==========================================
+    %% RESOURCE RELATIONSHIPS
+    %% ==========================================
+
+    DEPARTMENTS ||--o{ RESOURCES : manages
+
+    RESOURCES ||--o| BOOKS : specializes
+    RESOURCES ||--o| THESES : specializes
+    RESOURCES ||--o| RESEARCH_PAPERS : specializes
+
+    BOOKS ||--o{ PHYSICAL_COPIES : has
+
+    RESOURCES ||--o{ DIGITAL_ASSETS : has
+    FILE_BLOBS o|--o{ DIGITAL_ASSETS : backs
+
+    RESOURCES ||--o{ RESOURCE_CONTRIBUTORS : has
+    CONTRIBUTORS ||--o{ RESOURCE_CONTRIBUTORS : contributes
+
+    RESOURCES ||--|{ RESOURCE_CATEGORIES : categorized_by
+    CATEGORIES ||--o{ RESOURCE_CATEGORIES : categorizes
+
+    CATEGORIES o|--o{ CATEGORIES : has_subcategories
+
+    RESOURCES ||--o{ RESOURCE_ACCESS_POLICIES : governed_by
+
+    %% ==========================================
+    %% LOAN RELATIONSHIPS
+    %% ==========================================
+
+    USERS ||--o{ LOANS : borrows
+    PHYSICAL_COPIES ||--o{ LOANS : borrowed_through
+
+    USERS ||--o{ LOANS : issues
+    USERS o|--o{ LOANS : receives_returns
+
+    BORROWING_POLICIES ||--o{ LOANS : applied_to
+
+    %% ==========================================
+    %% RESERVATION RELATIONSHIPS
+    %% ==========================================
+
+    USERS ||--o{ RESERVATIONS : makes
+    BOOKS ||--o{ RESERVATIONS : requested_for
+
+    PHYSICAL_COPIES o|--o{ RESERVATIONS : allocated_to
+
+    RESERVATIONS o|--o| LOANS : fulfilled_by
+
+    %% ==========================================
+    %% FINANCIAL RELATIONSHIPS
+    %% ==========================================
+
+    USERS ||--o{ FINES : responsible_for
+    LOANS o|--o{ FINES : generates
+
+    FINES ||--o{ FINE_PAYMENTS : has
+    USERS o|--o{ FINE_PAYMENTS : records
+
+    %% ==========================================
+    %% AUDIT RELATIONSHIPS
+    %% ==========================================
+
+    USERS o|--o{ AUDIT_LOGS : performs

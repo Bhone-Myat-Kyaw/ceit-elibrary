@@ -1,0 +1,117 @@
+erDiagram
+    %% BOOKS and PHYSICAL_COPIES belong to the resource catalog domain.
+    %% They are included here because physical circulation depends on them.
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password_hash
+        string user_type
+        string authorization_role
+        string account_status
+    }
+
+    BORROWING_POLICIES {
+        bigint id PK
+        string user_type UK
+        int max_active_loans
+        int loan_duration_days
+        int max_renewals
+        boolean is_active
+    }
+
+    BOOKS {
+        bigint resource_id PK
+    }
+
+    PHYSICAL_COPIES {
+        bigint id PK
+        bigint book_resource_id FK
+        string barcode
+        string status
+        string condition
+    }
+
+    LOANS {
+        bigint id PK
+        bigint user_id FK
+        bigint physical_copy_id FK
+        bigint issued_by_user_id FK
+        bigint received_by_user_id FK
+        bigint borrowing_policy_id FK
+        bigint reservation_id FK
+        datetime borrowed_at
+        datetime due_at
+        datetime returned_at
+        int loan_duration_days
+        int max_renewals_allowed
+        int renewal_count
+    }
+
+    RESERVATIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint book_resource_id FK
+        bigint physical_copy_id FK
+        datetime reserved_at
+        datetime ready_at
+        datetime expires_at
+        string status
+    }
+
+    FINES {
+        bigint id PK
+        bigint loan_id FK
+        bigint user_id FK
+        string fine_type
+        decimal amount
+        string reason
+        string book_title_snapshot
+        string copy_barcode_snapshot
+        datetime borrowed_at_snapshot
+        datetime due_at_snapshot
+        datetime returned_at_snapshot
+        datetime issued_at
+        string status
+    }
+
+    FINE_PAYMENTS {
+        bigint id PK
+        bigint fine_id FK
+        bigint received_by_user_id FK
+        decimal amount
+        string payment_method
+        datetime paid_at
+        string reference_number
+    }
+
+    AUDIT_LOGS {
+        bigint id PK
+        bigint actor_user_id FK
+        string action
+        string entity_type
+        bigint entity_id
+        text details
+        datetime created_at
+    }
+
+    BOOKS ||--o{ PHYSICAL_COPIES : has
+
+    USERS ||--o{ LOANS : borrows
+    PHYSICAL_COPIES ||--o{ LOANS : borrowed_through
+    USERS ||--o{ LOANS : issues
+    USERS o|--o{ LOANS : receives_returns
+    BORROWING_POLICIES ||--o{ LOANS : applied_to
+
+    USERS ||--o{ RESERVATIONS : makes
+    BOOKS ||--o{ RESERVATIONS : requested_for
+    PHYSICAL_COPIES o|--o{ RESERVATIONS : allocated_to
+    RESERVATIONS o|--o| LOANS : fulfilled_by
+
+    USERS ||--o{ FINES : responsible_for
+    LOANS o|--o{ FINES : generates
+    FINES ||--o{ FINE_PAYMENTS : has
+    USERS o|--o{ FINE_PAYMENTS : records
+
+    USERS o|--o{ AUDIT_LOGS : performs
